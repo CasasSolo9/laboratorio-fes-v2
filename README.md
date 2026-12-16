@@ -1,7 +1,4 @@
 # 📄 README.md Completo y Profesional
-
-Copia todo este contenido en tu archivo `README.md` en la raíz del proyecto `laboratorio-fes-v2`:
-
 ```markdown
 # 🔬 Sistema de Control de Laboratorio - FES Aragón
 
