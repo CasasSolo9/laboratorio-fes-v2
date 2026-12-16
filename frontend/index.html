@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Control de Laboratorio · FES Aragón</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+</head>
+<body>
+  <!-- LOGIN -->
+  <div id="pantalla-auth" class="auth-container">
+    <div class="auth-box">
+      <h1>🔐 Control de Laboratorio</h1>
+      <p class="subtitle">FES Aragón · UNAM</p>
+      <div class="auth-tabs">
+        <button class="tab-btn active" data-tab="login">Entrar</button>
+        <button class="tab-btn" data-tab="registro">Registrarse</button>
+      </div>
+      <form id="form-login" class="auth-form active">
+        <input type="text" id="login-matricula" placeholder="Matrícula" required>
+        <input type="password" id="login-password" placeholder="Contraseña" required>
+        <button type="submit">Iniciar Sesión</button>
+        <p id="mensaje-login" class="mensaje"></p>
+      </form>
+      <form id="form-registro" class="auth-form">
+        <input type="text" id="reg-matricula" placeholder="Matrícula" required>
+        <input type="text" id="reg-nombre" placeholder="Nombre completo" required>
+        <input type="password" id="reg-password" placeholder="Contraseña (mín 6)" required minlength="6">
+        <input type="email" id="reg-email" placeholder="Email">
+        <input type="text" id="reg-carrera" placeholder="Carrera">
+        <input type="text" id="reg-grupo" placeholder="Grupo">
+        <button type="submit">Registrarse</button>
+        <p id="mensaje-registro" class="mensaje"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- APP -->
+  <div id="app-principal" style="display: none;">
+    <header class="topbar">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="50" cy="50" r="48" fill="#fff" stroke="#00205B" stroke-width="2"/>
+      <text x="50" y="55" font-size="20" font-weight="bold" text-anchor="middle" fill="#00205B">UNAM</text>
+      <text x="50" y="72" font-size="10" text-anchor="middle" fill="#FFC72C">FES Aragón</text>
+    </svg>
+    <div>
+      <h1>Control de Laboratorio</h1>
+      <p class="subtitle">FES Aragón · Programación Web 2</p>
+    </div>
+  </div>
+  <div class="badge-user">
+    <span id="usuario-info"></span>
+    <button id="btn-logout" class="btn-logout">Salir</button>
+  </div>
+</header>
+
+    <main class="container">
+      <div id="notificaciones" class="notificaciones"></div>
+
+      <!-- INVENTARIO -->
+      <section class="card">
+        <h2>📦 Inventario</h2>
+        <input type="text" id="filtro" placeholder="Filtrar por nombre...">
+        <ul id="lista-inventario" class="lista"></ul>
+      </section>
+
+      <!-- SOLICITAR -->
+      <section class="card" id="sec-solicitar">
+        <h2>📝 Solicitar Préstamo</h2>
+        <form id="form-prestamo">
+          <label>Matrícula:</label>
+          <input type="text" id="matricula" required>
+          <label>Tipo de Equipo:</label>
+          <select id="equipo-tipo" required><option value="">Selecciona...</option></select>
+          <label>Fecha límite:</label>
+          <input type="datetime-local" id="fecha-limite" required>
+          <button type="submit">Generar QR de Solicitud</button>
+        </form>
+        <p id="mensaje-error" class="error"></p>
+      </section>
+
+      <!-- QR DEL ALUMNO -->
+      <section id="seccion-qr" class="card qr-section" style="display: none;">
+        <h2>🎫 Tu Comprobante</h2>
+        <img id="qr-imagen" src="" alt="QR">
+        <div class="pin-box"><p>PIN:</p><h3 id="pin-numero"></h3></div>
+        <p class="instruccion">Muestra este QR o proporciona el PIN al administrador.</p>
+        <button id="btn-cerrar-qr" class="btn-secondary">Cerrar</button>
+      </section>
+
+      <!-- MIS PRÉSTAMOS -->
+      <section class="card">
+        <h2>⏱️ Mis Préstamos</h2>
+        <ul id="lista-prestamos" class="lista"></ul>
+      </section>
+
+      <!-- ✅ PESTAÑA DE PERFIL (visible para todos) -->
+      <section class="card perfil-section">
+        <h2>👤 Mi Perfil y Configuración</h2>
+        <div class="perfil-tabs">
+          <button class="perfil-tab-btn active" data-perfil="datos">📋 Mis Datos</button>
+          <button class="perfil-tab-btn" data-perfil="password">🔐 Cambiar Contraseña</button>
+          <button class="perfil-tab-btn" data-perfil="historial">📜 Mi Historial</button>
+        </div>
+
+        <div id="perfil-datos" class="perfil-content active">
+          <form id="form-perfil">
+            <label>Matrícula:</label>
+            <input type="text" id="perfil-matricula" readonly>
+            <label>Nombre:</label>
+            <input type="text" id="perfil-nombre" required>
+            <label>Email:</label>
+            <input type="email" id="perfil-email" required>
+            <label>Carrera:</label>
+            <input type="text" id="perfil-carrera">
+            <label>Grupo:</label>
+            <input type="text" id="perfil-grupo">
+            <label>Rol:</label>
+            <input type="text" id="perfil-rol" readonly>
+            <button type="submit">💾 Guardar Cambios</button>
+          </form>
+          <p id="mensaje-perfil" class="mensaje"></p>
+        </div>
+
+        <div id="perfil-password" class="perfil-content">
+          <form id="form-password">
+            <label>Contraseña actual:</label>
+            <input type="password" id="pass-actual" required>
+            <label>Nueva contraseña (mín 6 caracteres):</label>
+            <input type="password" id="pass-nueva" required minlength="6">
+            <label>Confirmar nueva contraseña:</label>
+            <input type="password" id="pass-confirmar" required minlength="6">
+            <button type="submit">🔑 Actualizar Contraseña</button>
+          </form>
+          <p id="mensaje-password" class="mensaje"></p>
+        </div>
+
+        <div id="perfil-historial" class="perfil-content">
+          <h3>Mis préstamos históricos</h3>
+          <ul id="lista-historial-personal" class="lista"></ul>
+        </div>
+      </section>
+
+      <!-- ADMIN -->
+      <section id="panel-admin" class="card admin-panel" style="display: none;">
+        <h2>⚙️ Panel Administrativo</h2>
+        <div class="admin-tabs">
+          <button class="tab-btn active" data-tab="escanear">📷 Escáner / PIN</button>
+          <button class="tab-btn" data-tab="fisicos">📦 Equipos Físicos</button>
+          <button class="tab-btn" data-tab="alumnos">👥 Alumnos</button>
+          <button class="tab-btn" data-tab="historial">📜 Historial Global</button>
+        </div>
+
+        <div id="tab-escanear" class="tab-content active">
+          <div class="escaner-controls">
+            <button id="btn-modo-entrega" class="btn-action">🟢 Modo: ENTREGA</button>
+            <button id="btn-modo-devolucion" class="btn-action">🔵 Modo: DEVOLUCIÓN</button>
+          </div>
+          <div id="escaner-status" class="status-box">Selecciona un modo para iniciar.</div>
+          <div class="manual-inputs">
+            <div id="input-pin-container" style="display:none;">
+              <label>PIN del Alumno (6 dígitos):</label>
+              <input type="text" id="pin-manual" placeholder="Ej. 123456" maxlength="6">
+            </div>
+            <div id="input-serie-container" style="display:none;">
+              <label>Serie del Equipo Físico:</label>
+              <input type="text" id="serie-manual" placeholder="Ej. LP-001">
+            </div>
+            <button id="btn-validar-manual" class="btn-action success" style="display:none;">✅ Validar Manualmente</button>
+          </div>
+          <div id="reader" style="width: 100%; max-width: 400px; margin: 20px auto;"></div>
+          <div id="checklist-container" style="display:none; margin-top:20px;">
+            <h3>✅ Checklist de Devolución</h3>
+            <label><input type="checkbox" id="chk-encendido"> Enciende correctamente</label>
+            <label><input type="checkbox" id="chk-accesorios"> Tiene todos los accesorios</label>
+            <label><input type="checkbox" id="chk-estado"> Sin daños físicos nuevos</label>
+            <textarea id="incidencia-texto" placeholder="Describir incidencia (opcional)..." rows="3"></textarea>
+            <button id="btn-confirmar-devolucion" class="btn-action success">Confirmar Devolución</button>
+          </div>
+        </div>
+
+        <div id="tab-fisicos" class="tab-content">
+          <h3>Registrar Nuevo Equipo Físico</h3>
+          <form id="form-fisico">
+            <select id="fisico-tipo" required><option value="">Tipo...</option></select>
+            <input type="text" id="fisico-serie" placeholder="Número de Serie" required>
+            <input type="text" id="fisico-marca" placeholder="Marca" required>
+            <input type="text" id="fisico-modelo" placeholder="Modelo" required>
+            <button type="submit">Generar QR para Etiqueta</button>
+          </form>
+          <div id="qr-fisico-result" style="display:none; text-align:center; margin-top:20px;">
+            <img id="qr-fisico-img" src="" style="width:200px;">
+            <p>Imprime y pega esta etiqueta en el equipo.</p>
+          </div>
+          <h3 style="margin-top:30px;">Inventario Físico</h3>
+          <ul id="lista-fisicos" class="lista"></ul>
+        </div>
+
+        <div id="tab-alumnos" class="tab-content">
+          <h3>Agregar nuevo alumno</h3>
+          <form id="form-alumno-admin">
+            <input type="text" id="adm-matricula" placeholder="Matrícula" required>
+            <input type="text" id="adm-nombre" placeholder="Nombre completo" required>
+            <input type="password" id="adm-password" placeholder="Contraseña (mín 6)" required minlength="6">
+            <input type="email" id="adm-email" placeholder="Email" required>
+            <input type="text" id="adm-carrera" placeholder="Carrera">
+            <input type="text" id="adm-grupo" placeholder="Grupo">
+            <button type="submit">Registrar Alumno</button>
+          </form>
+          <p id="mensaje-alumno-admin" class="mensaje"></p>
+          <h3 style="margin-top:25px;">Lista de usuarios</h3>
+          <ul id="lista-usuarios" class="lista"></ul>
+        </div>
+
+        <div id="tab-historial" class="tab-content">
+          <h3>Historial Global</h3>
+          <ul id="lista-historial" class="lista"></ul>
+        </div>
+      </section>
+    </main>
+    <footer class="footer">Sistema de Control · FES Aragón © 2026 · UNAM</footer>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
